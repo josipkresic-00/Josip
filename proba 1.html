@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Kviz – jedno po jedno</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 900px; margin: 0 auto; }
+    h1 { margin: 0 0 10px; }
+    #card { border: 1px solid #ddd; border-radius: 14px; padding: 16px; }
+    #qText { font-weight: bold; margin: 0 0 12px; }
+    .opt { display: block; margin: 10px 0; padding: 10px 12px; border: 1px solid #e5e5e5; border-radius: 12px; cursor: pointer; user-select: none; }
+    .opt input { margin-right: 10px; }
+    .correct { border-color: green; color: green; font-weight: bold; }
+    .wrong { border-color: red; color: red; font-weight: bold; }
+    .disabled { pointer-events: none; opacity: 0.95; }
+    #topbar { display:flex; justify-content: space-between; align-items:center; margin: 10px 0 14px; gap: 10px; flex-wrap: wrap; }
+    #progress { color:#333; }
+    #score { font-weight: bold; }
+    #end { display:none; margin-top: 14px; padding: 14px; border: 1px solid #ddd; border-radius: 14px; }
+    button { padding: 10px 14px; border: 0; border-radius: 12px; cursor: pointer; }
+    button.primary { background:#111; color:#fff; }
+  </style>
+</head>
+<body>
+
+<h1>Kviz – Preventivna stomatologija</h1>
+
+<div id="topbar">
+  <div id="progress">Pitanje 1 / 13</div>
+  <div id="score">Točni: 0</div>
+</div>
+
+<div id="card">
+  <p id="qText"></p>
+  <div id="options"></div>
+</div>
+
+<div id="end">
+  <h2>Gotovo ✅</h2>
+  <p id="final"></p>
+  <button class="primary" onclick="restart()">Ponovi kviz</button>
+</div>
+
+<script>
+  // ===== PODACI (13 pitanja) =====
+  const quiz = [
+    {
+      q: "Preventivna stomatologija je:",
+      a: [
+        "Terapijska grana stomatologije",
+        "Oblast medicine koja se bavi sprječavanjem oboljenja zuba i usne duplje",
+        "Hirurška disciplina",
+        "Estetska stomatologija"
+      ],
+      correct: 1
+    },
+    {
+      q: "Kakvu pljuvačku luči parotidna žlijezda?",
+      a: ["Mukoznu", "Seroznu", "Mješovitu", "Sluzavu"],
+      correct: 1
+    },
+    {
+      q: "Šta utiče na lučenje nestimulisane pljuvačke?",
+      a: [
+        "Samo starost",
+        "Samo hidratacija",
+        "Autonomni nervni sistem, doba dana, starost, hidratacija, opšte zdravstveno stanje, lijekovi i psihički faktori",
+        "Samo psihički faktori"
+      ],
+      correct: 2
+    },
+    {
+      q: "Enzimska aktivnost pljuvačke je:",
+      a: [
+        "Pljuvačka nema enzime",
+        "Pljuvačka sadrži enzime za varenje i zaštitu (npr. amilaza, lipaza, lizozim...)",
+        "Sadrži samo pepsin",
+        "Enzimi su samo u krvi"
+      ],
+      correct: 1
+    },
+    {
+      q: "Protektivni šećeri protiv karijesa su:",
+      a: [
+        "Saharoza i glukoza",
+        "Ksilitol, sorbitol, maltitol, manitol i eritritol",
+        "Fruktoza",
+        "Laktoza"
+      ],
+      correct: 1
+    },
+    {
+      q: "Hemijski uticaj hrane na karijes:",
+      a: [
+        "Hrana nema uticaj na karijes",
+        "Samo voda utiče",
+        "Fermentabilni šećeri i kisela hrana povećavaju rizik; vlakna/mliječni proteini/masti/minerali pomažu zaštiti",
+        "Samo masti povećavaju karijes"
+      ],
+      correct: 2
+    },
+    {
+      q: "Zone kariozne lezije su:",
+      a: ["Jedna zona", "Dvije zone", "Četiri histološke zone", "Nema zona"],
+      correct: 2
+    },
+    {
+      q: "Gdje se razvija dentalni biofilm?",
+      a: [
+        "Samo na jeziku",
+        "Samo na sluznici",
+        "Na svim čvrstim površinama u usnoj duplji, naročito na zubima (interdentalno, fisure, vrat zuba)",
+        "Samo na protezama"
+      ],
+      correct: 2
+    },
+    {
+      q: "Zdrav zub po SZO je:",
+      a: [
+        "Zub koji je bijel",
+        "Zub bez karijesa i bolesti potpornog aparata, funkcionalan, bez bola i infekcija",
+        "Zub koji je plombiran",
+        "Zub bez kamenca (samo to)"
+      ],
+      correct: 1
+    },
+    {
+      q: "Povrede zuba – predisponirajući faktori uključuju:",
+      a: [
+        "Samo sport",
+        "Samo nasilje",
+        "Anatomske, funkcionalne, starosne/socijalne, patološke i eksterne faktore",
+        "Samo karijes"
+      ],
+      correct: 2
+    },
+    {
+      q: "Loše navike u ortodontskim nepravilnostima su:",
+      a: [
+        "Pravilno disanje kroz nos",
+        "Sisanje prsta, gutanje jezika, grickanje usana, dugotrajno sisanje dude, disanje na usta",
+        "Redovno pranje zuba",
+        "Fluoridacija"
+      ],
+      correct: 1
+    },
+    {
+      q: "Nezreli dentalni plak se razvija u:",
+      a: [
+        "Anaerobnim uslovima",
+        "Aerobnim ili fakultativno anaerobnim uslovima",
+        "Samo kiselim uslovima",
+        "U sterilnim uslovima"
+      ],
+      correct: 1
+    },
+    {
+      q: "Tri vrste kariogene hrane su:",
+      a: [
+        "Povrće, meso, voda",
+        "Ljepljivi šećeri, slatki napici, čisti šećeri u hrani",
+        "Mliječni proizvodi",
+        "Proteini"
+      ],
+      correct: 1
+    }
+  ];
+
+  // ===== LOGIKA =====
+  let idx = 0;
+  let score = 0;
+  let locked = false;
+
+  const qText = document.getElementById("qText");
+  const options = document.getElementById("options");
+  const progress = document.getElementById("progress");
+  const scoreEl = document.getElementById("score");
+  const endBox = document.getElementById("end");
+  const card = document.getElementById("card");
+  const final = document.getElementById("final");
+
+  function render() {
+    locked = false;
+    const item = quiz[idx];
+
+    progress.textContent = `Pitanje ${idx + 1} / ${quiz.length}`;
+    scoreEl.textContent = `Točni: ${score}`;
+
+    qText.textContent = item.q;
+    options.innerHTML = "";
+
+    const letters = ["A", "B", "C", "D"];
+
+    item.a.forEach((text, i) => {
+      const label = document.createElement("label");
+      label.className = "opt";
+      label.innerHTML = `<input type="radio" name="opt"> ${letters[i]}) ${text}`;
+      label.addEventListener("click", () => choose(i, label));
+      options.appendChild(label);
+    });
+  }
+
+  function choose(chosenIndex, chosenLabel) {
+    if (locked) return;
+    locked = true;
+
+    const item = quiz[idx];
+    const all = [...document.querySelectorAll(".opt")];
+
+    // zaključa klikove
+    all.forEach(l => l.classList.add("disabled"));
+
+    // pokaži točno i netočno
+    const correctLabel = all[item.correct];
+    correctLabel.classList.add("correct");
+
+    if (chosenIndex === item.correct) {
+      score++;
+      scoreEl.textContent = `Točni: ${score}`;
+    } else {
+      chosenLabel.classList.add("wrong");
+    }
+
+    // automatski sljedeće pitanje
+    setTimeout(() => {
+      idx++;
+      if (idx < quiz.length) {
+        render();
+      } else {
+        finish();
+      }
+    }, 900);
+  }
+
+  function finish() {
+    card.style.display = "none";
+    endBox.style.display = "block";
+    final.textContent = `Rezultat: ${score} / ${quiz.length} točnih odgovora.`;
+  }
+
+  function restart() {
+    idx = 0;
+    score = 0;
+    endBox.style.display = "none";
+    card.style.display = "block";
+    render();
+  }
+
+  render();
+</script>
+
+</body>
+</html>
+

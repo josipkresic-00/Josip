@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kviz – Preventiva (Mix) 61 – Shuffle</title>
+  <style>
+    body{font-family:Arial, sans-serif; max-width:920px; margin:0 auto; padding:18px}
+    h1{margin:0 0 10px}
+    #top{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:10px 0 14px}
+    #card{border:1px solid #ddd; border-radius:14px; padding:16px}
+    #q{font-weight:700; margin-bottom:12px; line-height:1.35}
+    .opt{border:1px solid #e5e5e5; border-radius:12px; padding:10px; margin:10px 0; cursor:pointer; user-select:none}
+    .opt:hover{background:#fafafa}
+    .disabled{pointer-events:none; opacity:.95}
+    .correct{border-color:green; color:green; font-weight:700}
+    .wrong{border-color:red; color:red; font-weight:700}
+    #end{display:none; border:1px solid #ddd; border-radius:14px; padding:14px; margin-top:16px}
+    button{border:0; border-radius:12px; padding:10px 14px; background:#111; color:#fff; cursor:pointer}
+    small{color:#666}
+  </style>
+</head>
+<body>
+  <h1>Kviz – Preventiva (Mix) 61</h1>
+  <small>Opcije A/B/C/D se nasumično miješaju na svakom pitanju. Klik → odmah pokaže točno/netočno.</small>
+
+  <div id="top">
+    <div id="progress"></div>
+    <div id="score"></div>
+  </div>
+
+  <div id="card">
+    <div id="q"></div>
+    <div id="opts"></div>
+  </div>
+
+  <div id="end">
+    <h2>Gotovo ✅</h2>
+    <p id="final"></p>
+    <button onclick="restart()">Ponovi kviz</button>
+  </div>
+
+<script>
+const quiz = [
+  {q:"1. Formulari za procjenu rizika za nastanak karijesa?", a:[
+    "ADA, EAPD, CAMBRA, Cariogram, ICDAS, OHRA",
+    "WHO, CDC, ECDC, ADA, ICD-10, OHIP",
+    "DMFT, CPI, OHI-S, PBI, GI, BOP",
+    "PCR, API, PFRI, KIO, KIP, KLP"
+  ], c:0},
+
+  {q:"2. Navedi nivoe prevencije:", a:[
+    "Primarni, sekundarni i tercijarni nivo",
+    "Primarni i tercijarni nivo",
+    "Sekundarni i kvartalni nivo",
+    "Akutni, hronični i rehabilitacioni nivo"
+  ], c:0},
+
+  {q:"3. Preventivna dentalna medicina je:", a:[
+    "Oblast medicine koja se bavi sprječavanjem razvoja i napredovanja oboljenja i onesposobljenosti zuba, usne duplje i mastikatornog aparata",
+    "Oblast koja se bavi samo izradom protetskih nadomjestaka",
+    "Oblast koja se bavi isključivo hirurškim zahvatima u usnoj duplji",
+    "Oblast koja se bavi samo estetskim izbjeljivanjem zuba"
+  ], c:0},
+
+  {q:"4. Stimulisanu pljuvačku u najvećoj mjeri luči:", a:[
+    "Parotidna žlijezda",
+    "Sublingvalna žlijezda",
+    "Submandibularna žlijezda",
+    "Male pljuvačne žlijezde usne sluznice"
+  ], c:0},
+
+  {q:"5. Nestimulisanu pljuvačku u najvećoj mjeri luči:", a:[
+    "Submandibularna žlijezda",
+    "Parotidna žlijezda",
+    "Sublingvalna žlijezda",
+    "Lakrimalna žlijezda"
+  ], c:0},
+
+  {q:"6. Fizička svojstva pljuvačke:", a:[
+    "Čišćenje/samočišćenje, kvašenje, razgradnja hrane, formiranje pelikule, klirens bakterija",
+    "Isključivo izbjeljivanje gleđi i uklanjanje kamenca",
+    "Samo podizanje pH na 10–12 i sterilizacija usne duplje",
+    "Samo mehaničko brušenje zuba"
+  ], c:0},
+
+  {q:"7. Koji šećer djeluje karijes protektivno?", a:[
+    "Saharoza",
+    "Fruktoza",
+    "Ksilitol",
+    "Glukoza"
+  ], c:2},
+
+  {q:"8. Za nastanak karijesa važniji je:", a:[
+    "Direktan mehanički uticaj hrane na zub",
+    "Posredan hemijski uticaj hrane na zube",
+    "Samo temperatura hrane",
+    "Samo boja i miris hrane"
+  ], c:1},
+
+  {q:"9. Protektivno dejstvo masti na zube je:", a:[
+    "Stvaraju zaštitni film na zubu i smanjuju kontakt UH sa gleđi → sporija produkcija kiselina",
+    "Povećavaju proizvodnju kiselina u plaku",
+    "Povećavaju adheziju plaka na gleđ",
+    "Snižavaju pH bez uticaja na biofilm"
+  ], c:0},
+
+  {q:"10. PFRI označava:", a:[
+    "Stepen stvaranja zubnog plaka u toku 24h (nakon prebojavanja indikatorom)",
+    "Broj karijesnih zuba u populaciji",
+    "Procenat osoba bez karijesa",
+    "Index krvarenja gingive"
+  ], c:0},
+
+  {q:"11. Faktori koji određuju kariogenost hrane su:", a:[
+    "Sadržaj fermentabilnih UH, vrijeme kontakta, fizička struktura hrane i pH hrane",
+    "Samo količina proteina u hrani",
+    "Samo sadržaj masti u hrani",
+    "Samo temperatura hrane"
+  ], c:0},
+
+  {q:"12. Epidemiologija proučava:", a:[
+    "Učestalost, raspodjelu i determinante bolesti u populaciji + mjere prevencije i kontrole",
+    "Samo individualnu terapiju jednog pacijenta",
+    "Isključivo anatomiju zuba",
+    "Samo laboratorijske metode u mikrobiologiji"
+  ], c:0},
+
+  {q:"13. Incidencija karijesa je:", a:[
+    "Broj novih slučajeva karijesa u populaciji tokom određenog perioda",
+    "Ukupan broj svih postojećih slučajeva (bez obzira kada su nastali)",
+    "Procenat osoba bez karijesa",
+    "Prosječan broj plombiranih zuba"
+  ], c:0},
+
+  {q:"14. KIO (karijes indeks osoba) je:", a:[
+    "Broj osoba s makar jednim karijesom / broj pregledanih osoba × 100",
+    "Broj karijesnih zuba / broj osoba × 100",
+    "Broj plombiranih zuba / broj osoba × 100",
+    "Broj izvađenih zuba / broj osoba × 100"
+  ], c:0},
+
+  {q:"15. Pelikla je:", a:[
+    "Tanka proteinska zaštitna membrana na površini zuba iz pljuvačnih proteina",
+    "Debeli sloj kamenca ispod gingive",
+    "Sloj gleđi koji nastaje nakon fluoridacije",
+    "Mineralni sloj dentina"
+  ], c:0},
+
+  {q:"16. 4 neophodna uslova za razvoj karijesa:", a:[
+    "Zub, bakterije, fermentabilni šećeri i vrijeme",
+    "Zub, voda, proteini i sunčeva svjetlost",
+    "Dentin, pulpa, cement i temperatura",
+    "Zub, fluor, kalcij i vitamin C"
+  ], c:0},
+
+  {q:"17. Vertikalna transmisija podrazumijeva:", a:[
+    "Prenos kariogenih bakterija s majke na dijete",
+    "Prenos bakterija sa djeteta na nastavnika",
+    "Prenos bakterija iz zraka bez kontakta",
+    "Prenos bakterija samo preko hrane u menzi"
+  ], c:0},
+
+  {q:"18. Podjela prema mjestu formiranja dentalnog biofilma:", a:[
+    "Supragingivalni i subgingivalni",
+    "Cervikalni i apikalni",
+    "Pulparni i dentinski",
+    "Lingvalni i palatinalni"
+  ], c:0},
+
+  {q:"19. U nezrelom dentalnom plaku vladaju:", a:[
+    "Aerobni uslovi",
+    "Isključivo anaerobni uslovi",
+    "Sterilni uslovi (bez bakterija)",
+    "Uslovi pH 12"
+  ], c:0},
+
+  {q:"20. Uzroci prijevremenog gubitka prostora u djece su:", a:[
+    "Karijes i njegove komplikacije + dugotrajna upotreba cucli + traumatska oštećenja",
+    "Samo krivo pranje zuba",
+    "Samo vitamin D",
+    "Samo fluor u vodi"
+  ], c:0},
+
+  {q:"21. Predisponirajući faktori za nastanak povreda zuba su:", a:[
+    "Anatomski, funkcionalni, starosni/socijalni, patološki i eksterni rizici",
+    "Samo boja zuba",
+    "Samo nivo fluora u pasti",
+    "Samo pH pljuvačke"
+  ], c:0},
+
+  {q:"22. Najbolji medijum za transport avulziranih zuba:", a:[
+    "Menkov rastvor",
+    "Destilovana voda",
+    "Alkohol 70%",
+    "Suha gaza (bez tečnosti)"
+  ], c:0},
+
+  {q:"23. Prema WHO (SZO) zdrav zub je:", a:[
+    "Zub bez karijesa i bolesti potpornog aparata, funkcionalan, bez bola, infekcija i estetskih smetnji",
+    "Samo zub bez plombe",
+    "Samo zub koji je izbijeljen",
+    "Zub koji ima makar jednu plombu"
+  ], c:0},
+
+  {q:"24. Loše navike koje mogu dovesti do ortodontskih nepravilnosti:", a:[
+    "Sisanje prsta, grickanje usana, dugotrajno sisanje dude, disanje na usta",
+    "Samo žvakanje žvake",
+    "Samo pranje zuba 3x dnevno",
+    "Samo upotreba konca"
+  ], c:0},
+
+  {q:"25. Avitaminoza vitamina C (oralna manifestacija):", a:[
+    "Petehijalna krvarenja oralne sluzokože/gingive",
+    "Hipoplazija gleđi",
+    "Xerostomija zbog lijekova",
+    "Pigmentacija dentina"
+  ], c:0},
+
+  {q:"26. Prevalencija karijesa označava:", a:[
+    "Ukupan broj slučajeva karijesa u populaciji u datom trenutku/periodu",
+    "Samo broj novih slučajeva u jednoj sedmici",
+    "Broj izvađenih zuba u jednoj ambulanti",
+    "Prosječan broj posjeta stomatologu"
+  ], c:0},
+
+  {q:"27. KLP indeks (prosjek) predstavlja:", a:[
+    "Prosječan broj karijesnih (K), izvađenih zbog karijesa (L) i plombiranih (P) zuba po osobi",
+    "Procenat osoba bez karijesa",
+    "Broj gingivalnih krvarenja",
+    "Prosječan broj ortodontskih anomalija"
+  ], c:0},
+
+  {q:"28. Caries Free (CF) indeks je:", a:[
+    "Procentualni udio osoba bez karijesa u populaciji",
+    "Broj novih karijesa u mjesec dana",
+    "Prosječan broj plombiranih zuba",
+    "Stepen stvaranja plaka u 24h"
+  ], c:0},
+
+  {q:"29. Translucentna zona karijesne lezije je:", a:[
+    "Poroznija od zdrave gleđi",
+    "Najtvrđa i potpuno bez pora",
+    "Zona bez ikakvih mineralnih promjena",
+    "Zona gdje je najveći gubitak minerala (uvijek)"
+  ], c:0},
+
+  {q:"30. Odbrambene reakcije pulpo-dentinskog kompleksa su:", a:[
+    "Inflamacija pulpe, tubularna skleroza i reaktivni dentin",
+    "Samo krvarenje gingive",
+    "Samo resorpcija korijena",
+    "Samo promjena boje zuba"
+  ], c:0},
+
+  {q:"31. Faze nastanka dentalnog biofilma:", a:[
+    "Sekundarna pelikula → primarna kolonija m.o. → sekundarna kolonija m.o.",
+    "Kamenac → karijes → pulpitis",
+    "Gleđ → dentin → cement",
+    "Samo stvaranje plaka bez kolonizacije"
+  ], c:0},
+
+  {q:"32. Na osnovu kariogenog potencijala hrana se dijeli na:", a:[
+    "Visoko kariogenu, nisko kariogenu i karijes protektivnu",
+    "Samo kiselu i baznu",
+    "Samo čvrstu i tečnu",
+    "Samo toplu i hladnu"
+  ], c:0},
+
+  {q:"33. Na lučenje stimulisane pljuvačke utiču:", a:[
+    "Mehanički i hemijski podražaji, miris i ukus hrane, refleksi iz usta, ANS i stanje organizma",
+    "Samo temperatura zraka",
+    "Samo količina fluora",
+    "Samo broj zuba"
+  ], c:0},
+
+  {q:"34. Dnevna količina izlučene pljuvačke iznosi:", a:[
+    "800–1500 ml",
+    "80–150 ml",
+    "1500–3000 ml uvijek",
+    "10–50 ml"
+  ], c:0},
+
+  {q:"35. Na lučenje nestimulisane pljuvačke utiče:", a:[
+    "ANS, doba dana, starost, hidratacija, opšte zdravlje, lijekovi i psihički faktori",
+    "Samo boja hrane",
+    "Samo broj obroka",
+    "Samo prisustvo karijesa"
+  ], c:0},
+
+  {q:"36. Nedostatak vitamina D – oralne manifestacije:", a:[
+    "Hipoplazija gleđi, sklonost karijesu, odloženo nicanje, poremećena mineralizacija dentina, klimavost zuba, veći rizik parodontopatije",
+    "Petehijalna krvarenja gingive",
+    "Povećana salivacija i sjajna gleđ",
+    "Samo promjena boje jezika"
+  ], c:0},
+
+  {q:"37. Parotidna žlijezda luči:", a:[
+    "Seroznu pljuvačku",
+    "Mukoznu pljuvačku",
+    "Samo vodu bez enzima",
+    "Krvnu plazmu"
+  ], c:0},
+
+  {q:"38. Enzimska aktivnost pljuvačke potiče od:", a:[
+    "α-amilaze (ptijalina) i lingvalne lipaze",
+    "Pepsina i tripsina",
+    "Renina i aldosterona",
+    "Insulina i glukagona"
+  ], c:0},
+
+  {q:"39. Stephanova kriva je:", a:[
+    "Grafički prikaz promjene pH nakon konzumacije šećera u funkciji vremena",
+    "Krivulja rasta zuba u pubertetu",
+    "Graf brzine protoka krvi kroz pulpu",
+    "Skala boje zuba"
+  ], c:0},
+
+  {q:"40. Hemijski uticaj hrane na zube u toku funkcije može biti:", a:[
+    "Direktan i indirektan",
+    "Samo direktan",
+    "Samo indirektan",
+    "Nema hemijskog uticaja"
+  ], c:0},
+
+  {q:"41. Zone početne karijesne lezije gleđi su:", a:[
+    "Translucentna zona, tamna zona, tijelo lezije i površinska zona",
+    "Cervikalna, apikalna, palatinalna i bukalna zona",
+    "Zona pulpe, zona cementa, zona dentina i zona kosti",
+    "Samo jedna zona – površinska"
+  ], c:0},
+
+  {q:"42. Navedi nivoe prevencije:", a:[
+    "Primarni, sekundarni i tercijarni",
+    "Primarni i sekundarni",
+    "Sekundarni i tercijarni",
+    "Samo primarni"
+  ], c:0},
+
+  {q:"43. Zdravlje je:", a:[
+    "Stanje potpunog fizičkog, psihičkog i socijalnog blagostanja, a ne samo odsustvo bolesti",
+    "Samo odsustvo karijesa",
+    "Samo dobar izgled zuba",
+    "Samo normalan krvni pritisak"
+  ], c:0},
+
+  {q:"44. Primarna prevencija obuhvata:", a:[
+    "Mjere koje sprječavaju nastanak oboljenja i zaustavljaju proces prije nego što je potreban tretman",
+    "Ugradnju implantata i proteza",
+    "Endodontsko liječenje i krunice",
+    "Isključivo vađenje zuba"
+  ], c:0},
+
+  {q:"45. Sekundarna prevencija obuhvata:", a:[
+    "Rutinske terapeutske metode da se zaustavi tok bolesti i restaurira oštećeno tkivo",
+    "Samo edukaciju o četkanju (bez terapije)",
+    "Samo ugradnju proteza",
+    "Samo ortognatske operacije"
+  ], c:0},
+
+  {q:"46. Tercijarna prevencija obuhvata:", a:[
+    "Zamjenu izgubljenog tkiva i rehabilitaciju nakon neuspjeha sekundarne prevencije",
+    "Samo fluoridaciju",
+    "Samo otkrivanje inicijalnih lezija",
+    "Samo prebojavanja plaka"
+  ], c:0},
+
+  {q:"47. Preventivna dentalna medicina je:", a:[
+    "Oblast medicine usmjerena na sprječavanje oboljenja i očuvanje funkcije oralnog sistema",
+    "Isključivo ortodoncija",
+    "Isključivo oralna hirurgija",
+    "Isključivo protetika"
+  ], c:0},
+
+  {q:"48. Zaokružiti mjere primarne prevencije (tačno je):", a:[
+    "Plombiranje I klasa + uklanjanje kamenca + obuka oralne higijene + zdravstveno vaspitanje",
+    "Ugradnja implantata + krunice + mostovi + proteze",
+    "Apeksektomija + endo + resekcija + sinus lift",
+    "Vađenje zuba + kiretaža + gingivektomija + implantacija"
+  ], c:0},
+
+  {q:"49. Zaokružiti mjere tercijarne prevencije:", a:[
+    "Ugradnja implantata",
+    "Prebojavanje plaka",
+    "Primjena ksilitola",
+    "Fluoridacija površine gleđi"
+  ], c:0},
+
+  {q:"50. Definicija oralnog zdravlja:", a:[
+    "Standard zdravlja oralnih tkiva koji omogućava da se jede, govori i komunicira bez bola/smetnji",
+    "Samo odsustvo kamenca",
+    "Samo bijeli zubi bez pigmentacija",
+    "Samo odsustvo ortodontskih anomalija"
+  ], c:0},
+
+  {q:"51. Osnovne komponente zdravstveno-vaspitnog stanja u stomatologiji:", a:[
+    "Edukator (vaspitač), vaspitanik i ciljano ponašanje",
+    "Samo edukator i brošure",
+    "Samo pacijent i četkica",
+    "Samo stomatolog i instrumenti"
+  ], c:0},
+
+  {q:"52. Nedostatak proteina tokom stvaranja zuba može dovesti do:", a:[
+    "Hipoplazije",
+    "Hiperplazije gleđi",
+    "Kalcifikacije pulpe",
+    "Avulzije zuba"
+  ], c:0},
+
+  {q:"53. Uloga pljuvačke u zaštiti od karijesa:", a:[
+    "Razrjeđivanje/uklanjanje šećera, puferski kapacitet, balans de-/remineralizacije, antimikrobno djelovanje",
+    "Samo mehaničko brušenje zuba",
+    "Samo bojenje zuba u bijelo",
+    "Samo stvaranje kamenca"
+  ], c:0},
+
+  {q:"54. Karijes rizik je:", a:[
+    "Procjena vjerovatnoće nastanka karijesa u određenom periodu kod određene osobe",
+    "Broj postojećih karijesa na jednom zubu",
+    "Procenat osoba bez karijesa",
+    "Brzina rasta zuba"
+  ], c:0},
+
+  {q:"55. Primarnu pljuvačku čini:", a:[
+    "99% neorganske (voda) + 1% organske (proteini, glikoproteini, lipidi, glukoza, urea, elektroliti)",
+    "50% voda i 50% proteini",
+    "100% proteini bez elektrolita",
+    "Bez vode – samo mukopolisaharidi"
+  ], c:0},
+
+  {q:"56. Gleđne prizme su sastavljene od:", a:[
+    "Kristala kalcijum-hidroksiapatita uz jone karbonata",
+    "Kolagenskih vlakana tipa I",
+    "Elastičnih vlakana",
+    "Keratinizovanog epitela"
+  ], c:0},
+
+  {q:"57. Koje ćelije proizvode gleđ?", a:[
+    "Ameloblasti",
+    "Odontoblasti",
+    "Fibroblasti",
+    "Osteoblasti"
+  ], c:0},
+
+  {q:"58. U toku maturacije zubne gleđi:", a:[
+    "Gleđ postaje mineralizovanija i tvrđa, kristali se zgušnjavaju, organika i voda se smanjuju",
+    "Gleđ postaje mekša i poroznija",
+    "Gleđ se pretvara u dentin",
+    "Povećava se sadržaj vode i organike"
+  ], c:0},
+
+  {q:"59. Osnovna građa gleđi:", a:[
+    "Formirani dio – gleđne prizme; neformirani dio – interprizmatična supstanca",
+    "Formirani dio – cement; neformirani dio – pulpa",
+    "Formirani dio – dentin; neformirani dio – kost",
+    "Formirani dio – gingiva; neformirani dio – ligament"
+  ], c:0},
+
+  {q:"60. Kategorizacija pacijenata po ADA formularu rizika:", a:[
+    "0 – nizak; 1–10 srednji; 10 ili više – visok",
+    "0 – visok; 1–10 nizak; 10 ili više – srednji",
+    "0 – srednji; 1–10 visok; 10 ili više – nizak",
+    "Svi su uvijek u srednjem riziku"
+  ], c:0},
+
+  {q:"61. Najodgovorniji mikroorganizmi za početak kariogenog plaka:", a:[
+    "Streptococcus mutans, Streptococcus sanguinis i Lactobacillus spp.",
+    "Staphylococcus aureus i Candida albicans",
+    "E. coli i Salmonella enterica",
+    "Mycobacterium tuberculosis i Treponema pallidum"
+  ], c:0},
+];
+
+// ===== UI refs =====
+const qEl = document.getElementById("q");
+const optsEl = document.getElementById("opts");
+const pEl = document.getElementById("progress");
+const sEl = document.getElementById("score");
+const card = document.getElementById("card");
+const end = document.getElementById("end");
+const final = document.getElementById("final");
+
+// ===== shuffle helpers =====
+function shuffleArray(arr){
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ===== state =====
+let idx = 0;
+let score = 0;
+let locked = false;
+let currentOptions = []; // [{text, isCorrect}...]
+
+function render(){
+  locked = false;
+  pEl.textContent = `Pitanje ${idx+1} / ${quiz.length}`;
+  sEl.textContent = `Točni: ${score}`;
+  qEl.textContent = quiz[idx].q;
+
+  // build options with correct marker, then shuffle
+  currentOptions = quiz[idx].a.map((text, i) => ({ text, isCorrect: i === quiz[idx].c }));
+  shuffleArray(currentOptions);
+
+  optsEl.innerHTML = "";
+  currentOptions.forEach((opt, i) => {
+    const div = document.createElement("div");
+    div.className = "opt";
+    div.textContent = `${String.fromCharCode(65+i)}) ${opt.text}`;
+    div.onclick = () => choose(i, div);
+    optsEl.appendChild(div);
+  });
+}
+
+function choose(chosenIndex, chosenEl){
+  if (locked) return;
+  locked = true;
+
+  const all = Array.from(document.querySelectorAll(".opt"));
+  all.forEach(el => el.classList.add("disabled"));
+
+  const correctIndex = currentOptions.findIndex(o => o.isCorrect);
+  all[correctIndex].classList.add("correct");
+
+  if (chosenIndex === correctIndex){
+    score++;
+    sEl.textContent = `Točni: ${score}`;
+  } else {
+    chosenEl.classList.add("wrong");
+  }
+
+  setTimeout(() => {
+    idx++;
+    if (idx < quiz.length) render();
+    else finish();
+  }, 900);
+}
+
+function finish(){
+  card.style.display = "none";
+  end.style.display = "block";
+  final.textContent = `Rezultat: ${score} / ${quiz.length}`;
+}
+
+function restart(){
+  idx = 0;
+  score = 0;
+  end.style.display = "none";
+  card.style.display = "block";
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
+

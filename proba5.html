@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kviz – Preventivna stomatologija</title>
+
+<style>
+body{font-family:Arial,sans-serif;padding:20px;max-width:900px;margin:auto}
+#card{border:1px solid #ddd;border-radius:14px;padding:16px}
+#q{font-weight:bold;margin-bottom:12px}
+.opt{display:block;margin:10px 0;padding:10px;border:1px solid #e5e5e5;
+border-radius:12px;cursor:pointer}
+.correct{border-color:green;color:green;font-weight:bold}
+.wrong{border-color:red;color:red;font-weight:bold}
+.disabled{pointer-events:none;opacity:.9}
+#top{display:flex;justify-content:space-between;margin-bottom:12px}
+#end{display:none;margin-top:20px;border:1px solid #ddd;border-radius:14px;padding:14px}
+button{padding:10px 14px;border:0;border-radius:12px;background:#111;color:#fff}
+</style>
+</head>
+
+<body>
+
+<h1>Kviz – Preventivna stomatologija (osnove)</h1>
+
+<div id="top">
+  <div id="progress"></div>
+  <div id="score"></div>
+</div>
+
+<div id="card">
+  <div id="q"></div>
+  <div id="opts"></div>
+</div>
+
+<div id="end">
+  <h2>Gotovo ✅</h2>
+  <p id="final"></p>
+  <button onclick="restart()">Ponovi kviz</button>
+</div>
+
+<script>
+const quiz=[
+{q:"Šta je zdravlje?",a:[
+"Odsustvo bolesti",
+"Stanje potpunog fizičkog, psihičkog i socijalnog blagostanja",
+"Samo fizičko stanje",
+"Socijalno stanje"],c:1},
+
+{q:"Preventivna stomatologija je:",a:[
+"Hirurška disciplina",
+"Oblast medicine usmjerena na sprječavanje oralnih oboljenja",
+"Terapijska grana stomatologije",
+"Estetska stomatologija"],c:1},
+
+{q:"Primarna prevencija podrazumijeva:",a:[
+"Rehabilitaciju",
+"Mjere sprječavanja nastanka oboljenja",
+"Liječenje komplikacija",
+"Zamjenu tkiva"],c:1},
+
+{q:"Sekundarna prevencija podrazumijeva:",a:[
+"Rutinske terapijske metode za zaustavljanje toka bolesti",
+"Samo edukaciju",
+"Zamjenu izgubljenog tkiva",
+"Nema terapije"],c:0},
+
+{q:"Tercijarna prevencija podrazumijeva:",a:[
+"Rano otkrivanje bolesti",
+"Zamjenu izgubljenog tkiva i rehabilitaciju",
+"Samo prevenciju",
+"Edukaciju pacijenta"],c:1},
+
+{q:"Iz čega se razvija zubna gleđ?",a:[
+"Mezoderma",
+"Ektoderma",
+"Endoderma",
+"Dentina"],c:1},
+
+{q:"Osnovna strukturna jedinica gleđi je:",a:[
+"Gleđni čvor",
+"Gleđna prizma",
+"Perikimata",
+"Dentin"],c:1},
+
+{q:"Uspješna prevencija u dentalnoj medicini znači:",a:[
+"Liječenje bolesti",
+"Bolje spriječiti nego liječiti",
+"Samo hirurško liječenje",
+"Samo terapiju"],c:1},
+
+{q:"Gleđne prizme su:",a:[
+"Kratke strukture",
+"Dugačke strukture od dentino-gleđne granice do površine gleđi",
+"Dio pulpe",
+"Dio cementa"],c:1},
+
+{q:"Perikimate su:",a:[
+"Završeci Strija Retziusa sa zaštitnom ulogom",
+"Karijesne lezije",
+"Dio pulpe",
+"Nervi"],c:0},
+
+{q:"Gleđni čvor je:",a:[
+"Trajna struktura",
+"Signalna struktura koja reguliše oblik krune",
+"Dio dentina",
+"Krvni sud"],c:1},
+
+{q:"Oralno zdravlje je:",a:[
+"Odsustvo karijesa",
+"Stanje potpunog fizičkog, mentalnog i socijalnog blagostanja usne duplje",
+"Samo zdravlje zuba",
+"Samo zdravlje desni"],c:1},
+
+{q:"Preventivna medicina je:",a:[
+"Terapijska grana",
+"Grana medicine koja se bavi očuvanjem i unapređenjem zdravlja",
+"Samo hirurgija",
+"Samo dijagnostika"],c:1}
+];
+
+let i=0,score=0,lock=false;
+const qEl=document.getElementById("q");
+const oEl=document.getElementById("opts");
+const pEl=document.getElementById("progress");
+const sEl=document.getElementById("score");
+const end=document.getElementById("end");
+const final=document.getElementById("final");
+const card=document.getElementById("card");
+
+function render(){
+lock=false;
+pEl.textContent=`Pitanje ${i+1} / ${quiz.length}`;
+sEl.textContent=`Točni: ${score}`;
+qEl.textContent=quiz[i].q;
+oEl.innerHTML="";
+quiz[i].a.forEach((t,idx)=>{
+const d=document.createElement("div");
+d.className="opt";
+d.textContent=String.fromCharCode(65+idx)+") "+t;
+d.onclick=()=>choose(idx,d);
+oEl.appendChild(d);
+});
+}
+
+function choose(idx,el){
+if(lock) return;
+lock=true;
+const all=[...document.querySelectorAll(".opt")];
+all.forEach(x=>x.classList.add("disabled"));
+all[quiz[i].c].classList.add("correct");
+if(idx===quiz[i].c){score++;}else{el.classList.add("wrong");}
+setTimeout(()=>{i++; i<quiz.length?render():finish();},900);
+}
+
+function finish(){
+card.style.display="none";
+end.style.display="block";
+final.textContent=`Rezultat: ${score} / ${quiz.length}`;
+}
+
+function restart(){
+i=0;score=0;
+end.style.display="none";
+card.style.display="block";
+render();
+}
+
+render();
+</script>
+
+</body>
+</html>
+

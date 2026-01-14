@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kviz – Preventivna 2</title>
+
+<style>
+body{font-family:Arial,sans-serif;padding:20px;max-width:900px;margin:auto}
+#card{border:1px solid #ddd;border-radius:14px;padding:16px}
+#q{font-weight:bold;margin-bottom:12px}
+.opt{display:block;margin:10px 0;padding:10px;border:1px solid #e5e5e5;
+border-radius:12px;cursor:pointer}
+.correct{border-color:green;color:green;font-weight:bold}
+.wrong{border-color:red;color:red;font-weight:bold}
+.disabled{pointer-events:none;opacity:.9}
+#top{display:flex;justify-content:space-between;margin-bottom:12px}
+#end{display:none;margin-top:20px;border:1px solid #ddd;border-radius:14px;padding:14px}
+button{padding:10px 14px;border:0;border-radius:12px;background:#111;color:#fff}
+</style>
+</head>
+
+<body>
+
+<h1>Kviz – Preventivna stomatologija 2</h1>
+
+<div id="top">
+  <div id="progress"></div>
+  <div id="score"></div>
+</div>
+
+<div id="card">
+  <div id="q"></div>
+  <div id="opts"></div>
+</div>
+
+<div id="end">
+  <h2>Gotovo ✅</h2>
+  <p id="final"></p>
+  <button onclick="restart()">Ponovi kviz</button>
+</div>
+
+<script>
+const quiz=[
+{q:"Preventivna dentalna medicina je:",a:[
+"Estetska stomatologija",
+"Terapijska grana stomatologije",
+"Oblast medicine usmjerena na prevenciju oboljenja zuba i usne duplje",
+"Hirurška disciplina"],c:2},
+
+{q:"Parotidna žlijezda luči:",a:[
+"Mukoznu pljuvačku","Seroznu pljuvačku","Mješovitu","Sluzavu"],c:1},
+
+{q:"Na lučenje nestimulisane pljuvačke utiče:",a:[
+"Samo hidratacija","Samo starost",
+"Autonomni nervni sistem, doba dana, starost, hidratacija, opšte stanje, lijekovi i psihički faktori",
+"Samo psihički faktori"],c:2},
+
+{q:"Enzimska aktivnost pljuvačke potiče od:",a:[
+"Pepsina","α-amilaze i lingvalne lipaze","Tripsina","Laktaze"],c:1},
+
+{q:"Krivulja pada i oporavka pH nakon unosa šećera naziva se:",a:[
+"Millerova krivulja","Stephanova krivulja","Karies indeks","PH dijagram"],c:1},
+
+{q:"Koji šećer djeluje karijes-protektivno:",a:[
+"Saharoza","Glukoza","Ksilitol","Fruktoza"],c:2},
+
+{q:"Nedostatak vitamina D dovodi do:",a:[
+"Samo karijesa",
+"Hipoplazije gleđi, karijesa, odloženog nicanja i parodontopatije",
+"Samo klimavosti zuba",
+"Bez oralnih promjena"],c:1},
+
+{q:"Hemijski uticaj hrane na zube može biti:",a:[
+"Samo direktni","Samo indirektni","Direktni i indirektni","Bez uticaja"],c:2},
+
+{q:"Prema kariogenom potencijalu hrana se dijeli na:",a:[
+"Kiselu i baznu",
+"Čvrstu i tečnu",
+"Visoko kariogenu, nisko kariogenu i protektivnu",
+"Toplu i hladnu"],c:2},
+
+{q:"Protektivno dejstvo masti na zube se ogleda u:",a:[
+"Povećanju pH pljuvačke",
+"Stvaranju zaštitnog filma i smanjenju adhezije plaka",
+"Povećanju kiselosti",
+"Razgradnji šećera"],c:1},
+
+{q:"Epidemiologija proučava:",a:[
+"Samo karijes",
+"Učestalost i raspodjelu bolesti i mjere prevencije",
+"Samo parodontopatije",
+"Genetiku"],c:1},
+
+{q:"Zdrav zub prema SZO je:",a:[
+"Bijel zub","Zub bez kamenca",
+"Zub bez karijesa i bolesti potpornog aparata, funkcionalan i bez bola",
+"Plombiran zub"],c:2},
+
+{q:"KLP indeks predstavlja:",a:[
+"Broj karijesa po zubu",
+"Prosjek K, L i P zuba po osobi",
+"Broj plombiranih zuba",
+"Stepen mineralizacije"],c:1},
+
+{q:"Zone početne karijesne lezije gleđi su:",a:[
+"Dvije zone","Tri zone",
+"Translucentna, tamna, tijelo lezije i površinska zona",
+"Nema zona"],c:2},
+
+{q:"Odbrambene reakcije pulpo-dentinskog kompleksa su:",a:[
+"Nekroza pulpe",
+"Inflamacija pulpe, tubularna skleroza i reaktivni dentin",
+"Samo bol",
+"Resorpcija"],c:1},
+
+{q:"Podjela dentalnog biofilma prema mjestu formiranja:",a:[
+"Primarni i sekundarni",
+"Aerobni i anaerobni",
+"Supragingivalni i subgingivalni",
+"Zreli i nezreli"],c:2},
+
+{q:"U nezrelom dentalnom plaku vladaju:",a:[
+"Anaerobni uslovi","Aerobni uslovi","Kiseli uslovi","Sterilni uslovi"],c:1},
+
+{q:"Predisponirajući faktori povreda zuba su:",a:[
+"Samo sport",
+"Samo karijes",
+"Anatomski, funkcionalni, socijalni i eksterni faktori",
+"Samo nasilje"],c:2},
+
+{q:"Loše navike koje dovode do ortodontskih nepravilnosti:",a:[
+"Pravilno disanje",
+"Sisanje prsta, grickanje usana, sisanje dude, disanje na usta",
+"Fluoridacija",
+"Pranje zuba"],c:1},
+
+{q:"Uzroci prijevremenog gubitka prostora kod djece su:",a:[
+"Genetika",
+"Karijes, dugotrajna upotreba cucli i trauma",
+"Samo trauma",
+"Nicanje zuba"],c:1}
+];
+
+let i=0,score=0,lock=false;
+
+const qEl=document.getElementById("q");
+const oEl=document.getElementById("opts");
+const pEl=document.getElementById("progress");
+const sEl=document.getElementById("score");
+const end=document.getElementById("end");
+const final=document.getElementById("final");
+const card=document.getElementById("card");
+
+function render(){
+lock=false;
+pEl.textContent=`Pitanje ${i+1} / ${quiz.length}`;
+sEl.textContent=`Točni: ${score}`;
+qEl.textContent=quiz[i].q;
+oEl.innerHTML="";
+quiz[i].a.forEach((t,idx)=>{
+const d=document.createElement("div");
+d.className="opt";
+d.textContent=String.fromCharCode(65+idx)+") "+t;
+d.onclick=()=>choose(idx,d);
+oEl.appendChild(d);
+});
+}
+
+function choose(idx,el){
+if(lock) return;
+lock=true;
+const all=[...document.querySelectorAll(".opt")];
+all.forEach(x=>x.classList.add("disabled"));
+all[quiz[i].c].classList.add("correct");
+if(idx===quiz[i].c){score++;}else{el.classList.add("wrong");}
+setTimeout(()=>{i++; i<quiz.length?render():finish();},900);
+}
+
+function finish(){
+card.style.display="none";
+end.style.display="block";
+final.textContent=`Rezultat: ${score} / ${quiz.length}`;
+}
+
+function restart(){
+i=0;score=0;
+end.style.display="none";
+card.style.display="block";
+render();
+}
+
+render();
+</script>
+
+</body>
+</html>
+

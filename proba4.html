@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kviz – Preventivna 4</title>
+
+<style>
+body{font-family:Arial,sans-serif;padding:20px;max-width:900px;margin:auto}
+#card{border:1px solid #ddd;border-radius:14px;padding:16px}
+#q{font-weight:bold;margin-bottom:12px}
+.opt{display:block;margin:10px 0;padding:10px;border:1px solid #e5e5e5;
+border-radius:12px;cursor:pointer}
+.correct{border-color:green;color:green;font-weight:bold}
+.wrong{border-color:red;color:red;font-weight:bold}
+.disabled{pointer-events:none;opacity:.9}
+#top{display:flex;justify-content:space-between;margin-bottom:12px}
+#end{display:none;margin-top:20px;border:1px solid #ddd;border-radius:14px;padding:14px}
+button{padding:10px 14px;border:0;border-radius:12px;background:#111;color:#fff}
+</style>
+</head>
+
+<body>
+
+<h1>Kviz – Preventivna stomatologija 4</h1>
+
+<div id="top">
+  <div id="progress"></div>
+  <div id="score"></div>
+</div>
+
+<div id="card">
+  <div id="q"></div>
+  <div id="opts"></div>
+</div>
+
+<div id="end">
+  <h2>Gotovo ✅</h2>
+  <p id="final"></p>
+  <button onclick="restart()">Ponovi kviz</button>
+</div>
+
+<script>
+const quiz=[
+{q:"Prevalencija karijesa označava:",a:[
+"Broj novih slučajeva karijesa",
+"Ukupan broj slučajeva karijesa u populaciji u određenom periodu",
+"Stepen mineralizacije zuba",
+"Incidenciju karijesa"],c:1},
+
+{q:"KIP indeks predstavlja:",a:[
+"Broj karijesa po zubu",
+"Prosječan broj K, I i P zuba po osobi",
+"Udio osoba bez karijesa",
+"Stepen karijesa"],c:1},
+
+{q:"Caries Free indeks (CF) označava:",a:[
+"Broj karijesa po osobi",
+"Procentualni udio osoba bez karijesa",
+"Prosjek KIP indeksa",
+"Incidenciju karijesa"],c:1},
+
+{q:"Translucentna zona karijesne lezije je:",a:[
+"Porožnija od zdrave gleđi",
+"Tvrđa od zdrave gleđi",
+"Bez promjena",
+"Nekrotična"],c:0},
+
+{q:"U kojoj zoni karijesne lezije je najveći gubitak minerala?",a:[
+"Površinska zona",
+"Tamna zona",
+"Tijelo karijesne lezije",
+"Translucentna zona"],c:2},
+
+{q:"Obrambene reakcije pulpo-dentinskog kompleksa su:",a:[
+"Nekroza pulpe",
+"Inflamacija pulpe, tubularna skleroza i reaktivni dentin",
+"Samo bol",
+"Resorpcija"],c:1},
+
+{q:"Faze nastanka dentalnog biofilma su:",a:[
+"Samo kolonizacija",
+"Formiranje sekundarne pelikule i kolonija",
+"Formiranje sekundarne pelikule, primarne i sekundarne kolonije m.o.",
+"Samo pelikula"],c:2},
+
+{q:"Formulari za procjenu rizika karijesa su:",a:[
+"SZO i ADA",
+"CAMBRA i ICDAS",
+"ADA, EAPD, CAMBRA, Cariogram, ICDAS, OHRA",
+"Samo Cariogram"],c:2},
+
+{q:"Osnovne komponente zdravstveno-vaspitnog stanja u stomatologiji su:",a:[
+"Samo oralna higijena",
+"Oralna higijena, stanje zuba, desni, sluznice, navike, faktori rizika i edukacija",
+"Samo stanje zuba",
+"Samo navike"],c:1},
+
+{q:"Nivoi prevencije su:",a:[
+"Primarni i sekundarni",
+"Primarni, sekundarni i tercijarni",
+"Samo primarni",
+"Sekundarni i tercijarni"],c:1},
+
+{q:"Osnovna jedinica mineralne strukture gleđi je:",a:[
+"Kalcijum",
+"Fluorapatit",
+"Hidroksiapatit",
+"Kolagen"],c:2},
+
+{q:"Pelikla je:",a:[
+"Mineralna struktura zuba",
+"Tanka proteinska membrana na površini zuba",
+"Karijesna lezija",
+"Biofilm"],c:1},
+
+{q:"Četiri neophodna uslova za razvoj karijesa su:",a:[
+"Bakterije, voda, vrijeme i minerali",
+"Zub, bakterije, fermentabilni šećeri i vrijeme",
+"Pljuvačka, zub i pH",
+"Samo bakterije"],c:1},
+
+{q:"Tokom maturacije zubne gleđi dolazi do:",a:[
+"Smanjenja minerala",
+"Povećanja organske materije",
+"Povećanja mineralizacije i zgušnjavanja kristala",
+"Nema promjena"],c:2},
+
+{q:"Stalni molari se razvijaju iz:",a:[
+"Mliječne dentalne lamine",
+"Dentalne lamine stalnog niza",
+"Sekundarne pelikule",
+"Pulpne komore"],c:1},
+
+{q:"Najodgovorniji mikroorganizmi za početak kariogenog plaka su:",a:[
+"Actinomyces",
+"Streptococcus mutans, Streptococcus sanguis i Lactobacillus spp.",
+"Samo Lactobacillus",
+"Samo Streptococcus mutans"],c:1},
+
+{q:"Stephanova kriva predstavlja:",a:[
+"Promjenu temperature zuba",
+"Grafički prikaz promjene pH nakon unosa šećera",
+"Mineralizaciju gleđi",
+"Rast bakterija"],c:1},
+
+{q:"Pet okvira promocije zdravlja su:",a:[
+"Edukacija, terapija i prevencija",
+"Zdrave politike, podržavajuće okruženje, zajednice, lične vještine, reorijentacija zdravstva",
+"Samo edukacija",
+"Samo politika"],c:1},
+
+{q:"Integrisani preventivni programi su:",a:[
+"Programi jedne mjere",
+"Koordinisani programi koji kombinuju više preventivnih mjera",
+"Terapijski programi",
+"Hitne mjere"],c:1}
+];
+
+let i=0,score=0,lock=false;
+const qEl=document.getElementById("q");
+const oEl=document.getElementById("opts");
+const pEl=document.getElementById("progress");
+const sEl=document.getElementById("score");
+const end=document.getElementById("end");
+const final=document.getElementById("final");
+const card=document.getElementById("card");
+
+function render(){
+lock=false;
+pEl.textContent=`Pitanje ${i+1} / ${quiz.length}`;
+sEl.textContent=`Točni: ${score}`;
+qEl.textContent=quiz[i].q;
+oEl.innerHTML="";
+quiz[i].a.forEach((t,idx)=>{
+const d=document.createElement("div");
+d.className="opt";
+d.textContent=String.fromCharCode(65+idx)+") "+t;
+d.onclick=()=>choose(idx,d);
+oEl.appendChild(d);
+});
+}
+
+function choose(idx,el){
+if(lock) return;
+lock=true;
+const all=[...document.querySelectorAll(".opt")];
+all.forEach(x=>x.classList.add("disabled"));
+all[quiz[i].c].classList.add("correct");
+if(idx===quiz[i].c){score++;}else{el.classList.add("wrong");}
+setTimeout(()=>{i++; i<quiz.length?render():finish();},900);
+}
+
+function finish(){
+card.style.display="none";
+end.style.display="block";
+final.textContent=`Rezultat: ${score} / ${quiz.length}`;
+}
+
+function restart(){
+i=0;score=0;
+end.style.display="none";
+card.style.display="block";
+render();
+}
+
+render();
+</script>
+
+</body>
+</html>
+
